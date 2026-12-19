@@ -58,7 +58,7 @@
 
   function setNav(sc) {
     var href = NAV_FOR[sc] || '';
-    navLinks.forEach(function (a) { a.classList.toggle('cur', a.getAttribute('href') === href && !a.classList.contains('nav-cta')); });
+    navLinks.forEach(function (a) { a.classList.toggle('cur', a.getAttribute('href') === href); });
   }
 
   /* ---------- keyboard + typing headline ---------- */
@@ -279,7 +279,7 @@
   }, { passive: true });
 
   /* ---------- magnetic buttons ---------- */
-  document.querySelectorAll('.cta, .visit, .nav-cta').forEach(function (b) {
+  document.querySelectorAll('.visit').forEach(function (b) {
     b.classList.add('mag');
     b.addEventListener('pointermove', function (e) {
       if (reduce || e.pointerType !== 'mouse') return;
