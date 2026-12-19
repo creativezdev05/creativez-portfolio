@@ -34,7 +34,7 @@
   /* ---------- sticky header ---------- */
   var hero = document.getElementById('top');
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.mnav a[href^="#"]'));
-  var NAV_FOR = { domains: '#domains', work: '#work', fam: '#ai', contact: '#contact' };
+  var NAV_FOR = { domains: '#impact', work: '#work', fam: '#ai', contact: '#contact' };
   var HIDE_AFTER = 1300; // ms of no scrolling before the header slides away
   var headTimer = null;
 
@@ -213,14 +213,22 @@
     if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); headOnScroll(); }); }
   }
 
-  tlBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var k = parseInt(b.dataset.i, 10);
+  // on the pinned stage a project is a scroll position, not an element, so jump to the middle of its range
+  function goToProject(k) {
+    if (pinMq.matches) {
       var r = wrap.getBoundingClientRect();
       var span = r.height - stageEl.offsetHeight;
       var top = window.scrollY + r.top + span * (k + 0.5) / n;
       window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
-    });
+    } else if (slides[k]) {
+      slides[k].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+  tlBtns.forEach(function (b) {
+    b.addEventListener('click', function () { goToProject(parseInt(b.dataset.i, 10)); });
+  });
+  document.querySelectorAll('.imp-link').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); goToProject(parseInt(a.dataset.i, 10)); });
   });
 
   /* stacked mode: play each card's entrance once it scrolls into view */
@@ -283,7 +291,7 @@
   });
 
   /* ---------- heading spotlight (CSS only applies it on hover-capable screens) ---------- */
-  document.querySelectorAll('.h2, .wt, .dom h3, .fam h3').forEach(function (h) {
+  document.querySelectorAll('.h2, .wt, .imp h3, .fam h3').forEach(function (h) {
     h.classList.add('spot');
     h.addEventListener('pointermove', function (e) {
       var r = h.getBoundingClientRect();
@@ -294,7 +302,7 @@
 
   /* ---------- scroll reveal for sections outside the work stage ---------- */
   if (!reduce && 'IntersectionObserver' in window) {
-    var groups = ['.sec .kick', '.sec .h2', '.sec .intro', '.work-head .kick', '.work-head .h2', '.dom', '.also', '.mini', '.fam', '.cta-side', '.chips'];
+    var groups = ['.sec .kick', '.sec .h2', '.sec .intro', '.work-head .kick', '.work-head .h2', '.imp', '.mini', '.fam', '.cta-side', '.chips'];
     var rvEls = Array.prototype.slice.call(document.querySelectorAll(groups.join(',')));
     var rvIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -308,7 +316,7 @@
     }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
     rvEls.forEach(function (el) {
       var sib = Array.prototype.indexOf.call(el.parentNode.children, el);
-      if (el.matches('.dom, .mini, .fam')) el.style.setProperty('--d', (sib * 0.1) + 's');
+      if (el.matches('.imp, .mini, .fam')) el.style.setProperty('--d', (sib * 0.1) + 's');
       el.classList.add('rv');
       rvIo.observe(el);
     });
